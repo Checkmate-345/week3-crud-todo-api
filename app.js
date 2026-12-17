@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
@@ -14,7 +15,16 @@ app.get('/todos', (req, res) => {
 
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  const newTodo = { id: todos.length + 1, ...req.body,
+     id: todos.length + 1,
+    task: req.body.task
+  }; // Auto-ID
+
+  //check that the task field wqs provided in the request
+  if(!req.body.task){
+    return res.status(400).json({error:'The task field is required'});
+  }
+
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
 });
@@ -42,9 +52,25 @@ app.get('/todos/completed', (req, res) => {
   res.json(completed); // Custom Read!
 });
 
+
+app.get('/todos/active', (req,res) => {
+  const active = todos.filter(item => !item.completed);
+  res.status(200).json(active)
+});
+
+app.get('/todos/:id', (req,res) => {
+  const todoid = parseInt(req.params.id);
+  const todo = todos.find(item => item.id === todoid);
+  if(!todo){
+    return res.status(404).json({message: 'Todo not Found'});
+  }
+  res.status(200).json(todo)
+});
+
+
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3012;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
